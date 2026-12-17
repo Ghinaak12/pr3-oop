@@ -4,16 +4,15 @@ import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
-
 import fileCreatorsAbdulkafi.ConcreteCreatorAB;
 import fileCreatorsAbdulkafi.ReaderCreatorAbdulkafi;
 import fileCreatorsAbdulkafi.ReaderProductAbdulkafi;
 
 public class VolkshochschuleModel implements Observable {
-	
-	private Volkshochschulkurs volkshochschulkurs;
-	
-    private static VolkshochschuleModel instance =new VolkshochschuleModel();
+
+    private ArrayList<Volkshochschulkurs> volkshochschulkurse =new ArrayList<Volkshochschulkurs>();
+
+    private static VolkshochschuleModel instance = new VolkshochschuleModel();
     private ArrayList<Observer> observers = new ArrayList<Observer>();
 
     private VolkshochschuleModel() {
@@ -30,7 +29,7 @@ public class VolkshochschuleModel implements Observable {
 
         String[] zeile = pr.leseAusDatei();
 
-        this.setVolkshochschulkurs(new Volkshochschulkurs(
+        this.addVolkshochschulkurs(new Volkshochschulkurs(
                 zeile[0],
                 Integer.parseInt(zeile[1]),
                 zeile[2],
@@ -41,19 +40,23 @@ public class VolkshochschuleModel implements Observable {
         pr.schliesseDatei();
     }
 
-    public void schreibeVolkshochschulkurseInCsvDatei()throws IOException {
+    public void schreibeVolkshochschulkurseInCsvDatei() throws IOException {
 
-        BufferedWriter aus = new BufferedWriter(new FileWriter("VolkshochschulkurseAusgabe.csv", true));
-        aus.write(volkshochschulkurs.gibVolkshochschuleZurueck(';'));
+        BufferedWriter aus = new BufferedWriter(new FileWriter("VolkshochschulkurseAusgabe.csv", false));
+
+        for (Volkshochschulkurs kurs : volkshochschulkurse) {
+            aus.write(kurs.gibVolkshochschuleZurueck(';'));
+        }
+
         aus.close();
     }
 
-    public Volkshochschulkurs getVolkshochschulkurs() {
-        return volkshochschulkurs;
+    public ArrayList<Volkshochschulkurs> getVolkshochschulkurse() {
+        return volkshochschulkurse;
     }
 
-    public void setVolkshochschulkurs(Volkshochschulkurs volkshochschulkurs) {
-        this.volkshochschulkurs = volkshochschulkurs;
+    public void addVolkshochschulkurs(Volkshochschulkurs volkshochschulkurs) {
+        this.volkshochschulkurse.add(volkshochschulkurs);
         this.notifyObservers();
     }
 

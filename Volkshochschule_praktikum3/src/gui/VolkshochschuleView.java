@@ -1,6 +1,7 @@
-
 package gui;
 
+import business.Observer;
+import business.Volkshochschulkurs;
 import business.VolkshochschuleModel;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -19,7 +20,7 @@ import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import ownUtil.MeldungsfensterAnzeiger;
 
-public class VolkshochschuleView {
+public class VolkshochschuleView implements Observer {
 
     private Pane pane = new Pane();
 
@@ -47,9 +48,9 @@ public class VolkshochschuleView {
     private MenuItem mnItmCsvImport = new MenuItem("csv-Import");
     private MenuItem mnItmTxtImport = new MenuItem("txt-Import");
     private MenuItem mnItmCsvExport = new MenuItem("csv-Export");
-    
-    
+
     private VolkshochschuleControl volkshochschuleControl;
+    private VolkshochschuleModel volkshochschuleModel;
 
     public VolkshochschuleView(Stage primaryStage,
             VolkshochschuleControl volkshochschuleControl,
@@ -61,19 +62,20 @@ public class VolkshochschuleView {
         primaryStage.show();
 
         this.volkshochschuleControl = volkshochschuleControl;
+        this.volkshochschuleModel = volkshochschuleModel;
 
         this.initKomponenten();
         this.initListener();
+        this.volkshochschuleModel.addObserver(this);
+        this.update();
     }
 
     public void initKomponenten() {
 
-        // Labels
         lblEingabe.setLayoutX(20);
         lblEingabe.setLayoutY(40);
 
         Font font = new Font("Arial", 24);
-
         lblEingabe.setFont(font);
         lblEingabe.setStyle("-fx-font-weight: bold;");
 
@@ -84,76 +86,55 @@ public class VolkshochschuleView {
 
         lblKursname.setLayoutX(20);
         lblKursname.setLayoutY(90);
-
         lblKursbeitrag.setLayoutX(20);
         lblKursbeitrag.setLayoutY(130);
-
         lblWochentag.setLayoutX(20);
         lblWochentag.setLayoutY(170);
-
         lblStartuhrzeit.setLayoutX(20);
         lblStartuhrzeit.setLayoutY(210);
-
         lblVorkenntnisse.setLayoutX(20);
         lblVorkenntnisse.setLayoutY(250);
 
-        pane.getChildren().addAll(
-            lblEingabe, lblAnzeige,
-            lblKursname, lblKursbeitrag, lblWochentag,
-            lblStartuhrzeit, lblVorkenntnisse
-        );
+        pane.getChildren().addAll(lblEingabe, lblAnzeige, lblKursname,
+                lblKursbeitrag, lblWochentag, lblStartuhrzeit, lblVorkenntnisse);
 
-        // Textfelder
         txtKursname.setLayoutX(170);
         txtKursname.setLayoutY(90);
         txtKursname.setPrefWidth(200);
-
         txtKursbeitrag.setLayoutX(170);
         txtKursbeitrag.setLayoutY(130);
         txtKursbeitrag.setPrefWidth(200);
-
         txtWochentag.setLayoutX(170);
         txtWochentag.setLayoutY(170);
         txtWochentag.setPrefWidth(200);
-
         txtStartuhrzeit.setLayoutX(170);
         txtStartuhrzeit.setLayoutY(210);
         txtStartuhrzeit.setPrefWidth(200);
-
         txtVorkenntnisse.setLayoutX(170);
         txtVorkenntnisse.setLayoutY(250);
         txtVorkenntnisse.setPrefWidth(200);
 
-        pane.getChildren().addAll(
-            txtKursname, txtKursbeitrag, txtWochentag,
-            txtStartuhrzeit, txtVorkenntnisse
-        );
+        pane.getChildren().addAll(txtKursname, txtKursbeitrag, txtWochentag,
+                txtStartuhrzeit, txtVorkenntnisse);
 
-        // Textbereich
         txtAnzeige.setEditable(false);
         txtAnzeige.setLayoutX(400);
         txtAnzeige.setLayoutY(90);
         txtAnzeige.setPrefWidth(270);
         txtAnzeige.setPrefHeight(185);
-
         pane.getChildren().add(txtAnzeige);
 
-        // Buttons
         btnEingabe.setLayoutX(20);
         btnEingabe.setLayoutY(290);
-
         btnAnzeige.setLayoutX(400);
         btnAnzeige.setLayoutY(290);
-
         pane.getChildren().addAll(btnEingabe, btnAnzeige);
 
-        // Menü
         this.mnbrMenuLeiste.getMenus().add(mnDatei);
         this.mnDatei.getItems().add(mnItmCsvImport);
         this.mnDatei.getItems().add(mnItmTxtImport);
         this.mnDatei.getItems().add(new SeparatorMenuItem());
         this.mnDatei.getItems().add(mnItmCsvExport);
-
         pane.getChildren().add(mnbrMenuLeiste);
     }
 
@@ -162,14 +143,12 @@ public class VolkshochschuleView {
         btnEingabe.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {
-
                 volkshochschuleControl.nehmeVolkshochschulkursAuf(
-                    txtKursname.getText(),
-                    Integer.parseInt(txtKursbeitrag.getText()),
-                    txtWochentag.getText(),
-                    Float.parseFloat(txtStartuhrzeit.getText()),
-                    txtVorkenntnisse.getText().split(";")
-                );
+                        txtKursname.getText(),
+                        Integer.parseInt(txtKursbeitrag.getText()),
+                        txtWochentag.getText(),
+                        Float.parseFloat(txtStartuhrzeit.getText()),
+                        txtVorkenntnisse.getText().split(";"));
             }
         });
 
@@ -179,46 +158,43 @@ public class VolkshochschuleView {
                 volkshochschuleControl.zeigeVolkshochschulkurseAn();
             }
         });
+        
+        
+          mnItmCsvImport.setOnAction(e -> volkshochschuleControl.leseAusDatei("csv"));
 
-        mnItmCsvImport.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent e) {
-                volkshochschuleControl.leseAusDatei("csv");
-            }
-        });
+          mnItmTxtImport.setOnAction(e -> volkshochschuleControl.leseAusDatei("txt"));
 
-        mnItmTxtImport.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent e) {
-                volkshochschuleControl.leseAusDatei("txt");
-            }
-        });
-
-        mnItmCsvExport.setOnAction(new EventHandler<ActionEvent>() {
-            @Override
-            public void handle(ActionEvent e) {
-                volkshochschuleControl.schreibeVolkshochschulkurseInCsvDatei();
-            }
-        });
+          mnItmCsvExport.setOnAction(e ->
+                 volkshochschuleControl.schreibeVolkshochschulkurseInCsvDatei());
+       
     }
 
     public void zeigeInformationsfensterAn(String meldung) {
-        new MeldungsfensterAnzeiger(
-            AlertType.INFORMATION,
-            "Information",
-            meldung
-        ).zeigeMeldungsfensterAn();
+        new MeldungsfensterAnzeiger(AlertType.INFORMATION,
+                "Information", meldung).zeigeMeldungsfensterAn();
     }
 
     void zeigeFehlermeldungsfensterAn(String meldung) {
-        new MeldungsfensterAnzeiger(
-            AlertType.ERROR,
-            "Fehler",
-            meldung
-        ).zeigeMeldungsfensterAn();
+        new MeldungsfensterAnzeiger(AlertType.ERROR,
+                "Fehler", meldung).zeigeMeldungsfensterAn();
     }
 
-    public void zeigeAn(String text) {
-        txtAnzeige.setText(text);
+    public void zeigeVolkshochschulkurseAn(
+            java.util.ArrayList<Volkshochschulkurs> kurse) {
+
+        StringBuffer text = new StringBuffer();
+
+        if (this.volkshochschuleModel.getVolkshochschulkurse().size() > 0) {
+            for (Volkshochschulkurs kurs : kurse) {
+                text.append(kurs.gibVolkshochschuleZurueck(' '));
+                text.append("\n");
+            }
+        }
+        txtAnzeige.setText(text.toString());
+    }
+    @Override
+    public void update() {
+        this.zeigeVolkshochschulkurseAn(
+                this.volkshochschuleModel.getVolkshochschulkurse());
     }
 }
